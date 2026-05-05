@@ -30,8 +30,8 @@
           },
           "configurations": {
             "production": {
-              "baseHref": "/dsa-instructor/",
-              "outputPath": "dist/dsa-instructor",
+              "baseHref": "/dsa-instructor-1/",
+              "outputPath": "dist/dsa-instructor-1/",
               "budgets": [
                 {
                   "type": "initial",

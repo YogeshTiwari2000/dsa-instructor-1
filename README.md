@@ -1,4 +1,4 @@
-DEMO: https://github.com/YogeshTiwari2000/dsa-instructor-1
+DEMO: https://yogeshtiwari2000.github.io/dsa-instructor-1/
 
 # DsaInstructorApp
 

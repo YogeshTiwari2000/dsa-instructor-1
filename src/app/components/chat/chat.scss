@@ -1,0 +1,39 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.markdown-body {
+  ::ng-deep {
+    pre {
+      background: #0a0a0a;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: 0.875rem;
+    }
+    
+    p {
+      margin: 0.75rem 0;
+    }
+  }
+}
+
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

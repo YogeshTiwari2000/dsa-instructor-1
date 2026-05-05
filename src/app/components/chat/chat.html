@@ -1,0 +1,120 @@
+<div class="flex flex-col h-screen max-h-screen bg-[#050505] text-[#e5e7eb]">
+    <!-- Header -->
+    <header class="h-16 border-b border-white/10 flex items-center justify-between px-8 bg-[#0a0a0a] shrink-0">
+        <div class="flex items-center space-x-3">
+            <h1 class="text-xl font-serif tracking-tight text-white flex items-center">
+                DSA_<span
+                    class="text-xl font-serif tracking-tight flex items-center tracking-[0.2em] text-indigo-400 pt-0.5">INSTRUCT</span>
+            </h1>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <app-sidebar></app-sidebar>
+
+        <!-- Main Chat Content -->
+        <main class="flex-1 flex flex-col min-w-0 bg-[#050505]">
+            <div #scrollContainer class="flex-1 overflow-y-auto p-6 md:p-12 space-y-12 scroll-smooth">
+                <!-- Empty State -->
+                @if (messages().length === 0) {
+                <div class="max-w-3xl mx-auto py-12 flex flex-col items-center text-center">
+                    <div
+                        class="w-12 h-12 rounded-full bg-zinc-900/50 border border-zinc-800 flex items-center justify-center mb-8">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h2 class="text-3xl font-serif text-white tracking-tight italic mb-4">
+                        How shall we begin our session today?
+                    </h2>
+                    <p class="text-zinc-500 max-w-md text-sm leading-loose">
+                        I am prepared to guide you through the intricacies of Data Structures and complexity
+                        analysis.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-12 max-w-2xl">
+                        @for (question of exampleQuestions; track question) {
+                        <button (click)="setInput(question)"
+                            class="text-left py-4 px-6 bg-zinc-900/30 border border-zinc-800 rounded-lg hover:border-indigo-500/30 hover:bg-zinc-900/50 transition-all text-xs text-zinc-400 hover:text-white">
+                            {{ question }}
+                        </button>
+                        }
+                    </div>
+                </div>
+                }
+
+                <!-- Messages -->
+                @for (message of messages(); track message.id) {
+                <div class="flex gap-6 max-w-3xl mx-auto w-full" [class.flex-row-reverse]="message.role === 'user'">
+                    <div class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-[10px] border transition-all"
+                        [class]="
+                message.role === 'user'
+                  ? 'bg-indigo-900/20 border-indigo-500/30 text-indigo-300'
+                  : 'bg-zinc-800/40 border-zinc-700/50 text-white'
+              ">
+                        {{ message.role === 'user' ? 'USER' : 'AI' }}
+                    </div>
+
+                    <div class="flex flex-col space-y-2" [class.items-end]="message.role === 'user'">
+                        <div class="p-1" [class.max-w-[90%]]="message.role === 'user'">
+                            @if (message.role === 'assistant') {
+                            <div class="text-zinc-200 leading-relaxed markdown-body">
+                                <markdown [data]="message.content"></markdown>
+                            </div>
+                            } @else {
+                            <div
+                                class="bg-zinc-900/50 border border-white/5 py-4 px-6 rounded-2xl text-sm leading-relaxed text-zinc-300">
+                                {{ message.content }}
+                            </div>
+                            }
+                        </div>
+                        <span class="text-[9px] uppercase tracking-widest text-zinc-600 font-mono px-1">
+                            {{ message.timestamp | date: 'shortTime' }}
+                        </span>
+                    </div>
+                </div>
+                }
+
+                <!-- Loading State -->
+                @if (isLoading) {
+                <div class="flex gap-6 max-w-3xl mx-auto w-full">
+                    <div
+                        class="w-9 h-9 bg-zinc-900/50 border border-zinc-800 rounded-full flex items-center justify-center text-indigo-400">
+                        <div class="animate-spin rounded-full w-4 h-4 border-2 border-indigo-400 border-t-transparent">
+                        </div>
+                    </div>
+                    <div class="text-zinc-500 text-lg py-1 animate-pulse">
+                        The instructor is formulating a response...
+                    </div>
+                </div>
+                }
+            </div>
+
+            <!-- Input Footer -->
+            <footer class="p-8 border-t border-white/5 bg-[#0a0a0a] shrink-0">
+                <div class="max-w-3xl mx-auto relative">
+                    <input [(ngModel)]="inputText" (keydown.enter)="sendMessage()" type="text"
+                        placeholder="Ask about binary trees, heaps, or sorting..."
+                        class="w-full bg-zinc-900/80 border border-zinc-800 rounded-full py-5 pl-8 pr-32 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-indigo-500/50 focus:ring-1 focus:ring-indigo-500/20 transition-all font-sans" />
+                    <button (click)="sendMessage()" [disabled]="!inputText.trim() || isLoading"
+                        class="absolute right-2.5 top-2.5 bottom-2.5 px-8 rounded-full text-[10px] uppercase font-bold tracking-[0.2em] transition-all"
+                        [class]="
+              inputText.trim() && !isLoading
+                ? 'bg-indigo-600 text-white hover:bg-indigo-500 active:scale-95 shadow-lg shadow-indigo-500/10'
+                : 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700/50'
+            ">
+                        @if (isLoading) {
+                        <div
+                            class="animate-spin rounded-full w-4 h-4 border-2 border-white border-t-transparent mx-auto">
+                        </div>
+                        } @else {
+                        'Inquire'
+                        }
+                    </button>
+                </div>
+            </footer>
+        </main>
+    </div>
+</div>
